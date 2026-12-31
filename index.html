@@ -1,4 +1,22 @@
 <!DOCTYPE html>
+<!--
+  LIVE PUSH (thekhandev.github.io/portfolio): upload this file AND the
+  assets/ folder together. Uploading index.html alone leaves every
+  picture 404 on live, so project cards fall back to plain tiles.
+  The 20 project pictures are:
+    assets/ai-agents-workflow.svg      assets/thekhandev-logo.jpg
+    assets/project-educampus-real.jpg  assets/project-store-real.jpg
+    assets/project-hisab-real.jpg      assets/tameerhub.png
+    assets/project-learn-real.jpg      assets/project-study-app-real.jpg
+    assets/online-store.png            assets/butcher-shop.png
+    assets/project-coreledger-real.jpg assets/my-apps.png
+    assets/quraan.webp                 assets/quraan.jpg
+    assets/city-actor-game.jpg         assets/bot.jpg
+    assets/task-manager.png            assets/quotes.png
+    assets/snake.jpeg                  assets/rock-paper-scissors.jpg
+  Plus the profile/logo/favicon pictures and the 19 certificate
+  pictures under assets/ (44 referenced files in total).
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -4609,8 +4627,36 @@ var DEFAULT_DATA = {
         localStorage.setItem("wk-data-version", "40");
         localStorage.setItem("wk-portfolio-data", JSON.stringify(DATA));
       }
+      if (Number(localStorage.getItem("wk-data-version") || 0) < 41) {
+        /* v41: project pictures on every card, live version too.
+           A saved project, certificate or profile with no picture
+           (or an unusable one) takes its own picture from the
+           defaults, matched by title / credential ID. A picture
+           set in Admin is kept as it is. The picture files live
+           under assets/, so the live push must upload that folder
+           with index.html (see the note at the top of this file). */
+        var defProj41 = {}, defCert41 = {};
+        DEFAULT_DATA.projects.forEach(function (def) {
+          if (def.image) defProj41[def.title.toLowerCase()] = def.image;
+        });
+        DEFAULT_DATA.certifications.forEach(function (def) {
+          if (def.image) defCert41[def.credentialId] = def.image;
+        });
+        DATA.projects.forEach(function (x) {
+          var pic41 = defProj41[String(x.title || "").toLowerCase()];
+          if (pic41 && !safeUrl(x.image)) x.image = pic41;
+        });
+        DATA.certifications.forEach(function (c) {
+          var certPic41 = defCert41[c.credentialId];
+          if (certPic41 && !safeUrl(c.image)) c.image = certPic41;
+        });
+        if (!safeUrl(DATA.profile.photo))
+          DATA.profile.photo = DEFAULT_DATA.profile.photo;
+        localStorage.setItem("wk-data-version", "41");
+        localStorage.setItem("wk-portfolio-data", JSON.stringify(DATA));
+      }
     } else {
-      localStorage.setItem("wk-data-version", "40");
+      localStorage.setItem("wk-data-version", "41");
     }
   } catch (e) { DATA = normalizeData(DATA); }
 
@@ -5968,7 +6014,7 @@ var DEFAULT_DATA = {
     var storageFailed = false;
     try {
       localStorage.setItem("wk-portfolio-data", JSON.stringify(DATA));
-      localStorage.setItem("wk-data-version", "39");
+      localStorage.setItem("wk-data-version", "41");
     } catch (e) { storageFailed = true; }
     render();
     if (!$("#adminPanel").hidden) renderSide();
